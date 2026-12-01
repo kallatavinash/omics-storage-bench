@@ -1,6 +1,6 @@
 # AWS setup (v1, CPU only)
 
-Budget: $500 for v1. Region: us-east-1 (cheapest spot pool for the instance types below).
+Budget: $500 for v1. Region: us-east-2 (Ohio). Input data is copied once from the GIAB open-data bucket in us-east-1 (about $2 of transfer for the 30x FASTQs).
 
 ## Day 1 checklist
 

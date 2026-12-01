@@ -3,6 +3,6 @@ params {
     bench_bucket = 's3://YOUR-BUCKET'
 }
 aws {
-    region = 'us-east-1'
+    region = 'us-east-2'
 }
 // Job queue names are set in conf/storage/*.config (osb-s3, osb-efs, osb-fsx, osb-fusion).
