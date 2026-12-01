@@ -75,8 +75,14 @@ if [ "$(aws batch describe-compute-environments --compute-environments osb-s3 --
       \"instanceTypes\":[\"c6i\",\"m6i\",\"r6i\"],\"subnets\":[\"$SUBNET_JSON\"],\"securityGroupIds\":[\"$SG\"],
       \"instanceRole\":\"$IP_ARN\",\"launchTemplate\":{\"launchTemplateName\":\"osb-s3\",\"version\":\"\$Latest\"},
       \"tags\":{\"project\":\"omics-storage-bench\",\"config\":\"s3\"}}" >/dev/null
-  echo "Waiting for compute environment..."; sleep 30
 fi
+echo "Waiting for compute environment to be VALID..."
+for i in $(seq 1 30); do
+  ST=$(aws batch describe-compute-environments --compute-environments osb-s3 --query 'computeEnvironments[0].status' --output text)
+  [ "$ST" = "VALID" ] && break
+  [ "$ST" = "INVALID" ] && { aws batch describe-compute-environments --compute-environments osb-s3 --query 'computeEnvironments[0].statusReason' --output text; exit 1; }
+  sleep 10
+done
 if [ "$(aws batch describe-job-queues --job-queues osb-s3 --query 'length(jobQueues)')" = "0" ]; then
   aws batch create-job-queue --job-queue-name osb-s3 --priority 1 \
     --compute-environment-order order=1,computeEnvironment=osb-s3 --tags project=omics-storage-bench >/dev/null
@@ -87,6 +93,7 @@ if [ "$(aws ec2 describe-instances --filters Name=tag:Name,Values=osb-head Name=
   AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text)
   cat > /tmp/osb-head.sh <<'HD'
 #!/bin/bash
+export HOME=/root
 dnf install -y java-17-amazon-corretto-headless git tmux
 cd /usr/local/bin && curl -s https://get.nextflow.io | bash && chmod 755 nextflow
 HD
