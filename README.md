@@ -11,7 +11,7 @@ This repo benchmarks [nf-core/sarek](https://nf-co.re/sarek) (germline variant c
 | `fsx` | FSx for Lustre (scratch, linked to S3) | Parallel file system for HPC-style I/O |
 | `fusion` | Seqera Fusion over S3 + local NVMe | POSIX view of object storage with node-local caching |
 
-Data: GIAB HG002 (NA24385). Most runs use a chr20 slice, repeated 3 times per config; one full 30x genome per config gives the headline numbers.
+Data: GIAB HG002 (NA24385). Most runs use a ~3x whole-genome subset (first ~31M read pairs of the GIAB 30x PCR-free HiSeq data), repeated 3 times per config; one full 30x genome per config gives the headline numbers.
 
 > Status: **v1 in progress** (CPU-only). v2 adds a GPU stage (ESMFold via nf-core/proteinfold).
 
@@ -39,7 +39,7 @@ Limits: Nextflow traces do not directly measure time a task spends blocked on I/
 
 1. Set up AWS (see [infra/README.md](infra/README.md)): budget alerts, S3 bucket, Batch compute environments and job queues.
 2. Copy `conf/site.config.example` to `conf/site.config` and fill in your bucket, queues and file system paths.
-3. Run one config: `scripts/run.sh s3 chr20 1`
+3. Run one config: `scripts/run.sh s3 wgs3x 1`
 4. Summarize: `python3 scripts/parse_trace.py results/ > results/summary.csv`
 
 ## Repo layout
@@ -50,7 +50,7 @@ conf/
   storage/<config>.config  work dir and mounts for each storage design
   site.config.example    your account-specific values (copy to site.config)
 infra/                   AWS setup notes and scripts
-samplesheets/            sarek input sheets (chr20 slice, full genome)
+samplesheets/            sarek input sheets (3x subset, full 30x genome)
 scripts/                 run wrapper and trace parser
 results/                 trace/report output per run (large files are gitignored)
 docs/                    methodology notes

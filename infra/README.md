@@ -7,7 +7,7 @@ Budget: $500 for v1. Region: us-east-2 (Ohio). Input data is copied once from th
 1. **Budget alerts first.** `infra/budget.sh <your-email>` creates an AWS Budget with alerts at $250 and $450.
 2. **Cost allocation tags.** Activate `project` and `config` as cost allocation tags in the Billing console, so Cost Explorer can split cost per storage config.
 3. **S3 bucket** for inputs, work dirs and outputs, tagged `project=omics-storage-bench`. Add a lifecycle rule that expires `work/` after 14 days.
-4. **Input data.** Copy the GIAB HG002 FASTQs into `s3://<bucket>/inputs/` and build the chr20 slice.
+4. **Input data.** Run `infra/stage_inputs.sh <bucket>` in CloudShell: copies the GIAB HG002 30x FASTQs (~89 GB) and builds the 3x subset.
 5. **Batch compute environments**, one per storage config, all spot, all tagged `project=omics-storage-bench` and `config=<name>`:
    - `osb-s3`: AMI with the AWS CLI at `/home/ec2-user/miniconda/bin/aws`
    - `osb-efs`: launch template mounts EFS at `/mnt/efs`
@@ -15,7 +15,7 @@ Budget: $500 for v1. Region: us-east-2 (Ohio). Input data is copied once from th
    - `osb-fusion`: NVMe instance families (c6id, m6id, r6id); launch template formats and mounts the local NVMe
    Use the same instance families everywhere except Fusion's NVMe requirement, and record the exact types in results.
 6. **Job queues** named like the compute environments.
-7. Smoke test: `scripts/run.sh s3 chr20 0` with `-profile test` first, then the real chr20 slice.
+7. Smoke test: `scripts/run.sh s3 wgs3x 0` after a `-profile test` run.
 
 ## Cost guards
 

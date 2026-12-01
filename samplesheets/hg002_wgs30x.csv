@@ -1,2 +1,2 @@
 patient,sex,status,sample,lane,fastq_1,fastq_2
-HG002,XY,0,HG002_WGS30x,L001,s3://YOUR-BUCKET/inputs/hg002_30x_R1.fastq.gz,s3://YOUR-BUCKET/inputs/hg002_30x_R2.fastq.gz
+HG002,XY,0,HG002_WGS30x,L001,s3://YOUR-BUCKET/inputs/HG002_HiSeq30x_subsampled_R1.fastq.gz,s3://YOUR-BUCKET/inputs/HG002_HiSeq30x_subsampled_R2.fastq.gz

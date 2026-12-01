@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Usage: scripts/run.sh <s3|efs|fsx|fusion> <chr20|wgs30x> <replicate>
+# Usage: scripts/run.sh <s3|efs|fsx|fusion> <wgs3x|wgs30x> <replicate>
 set -euo pipefail
-CONFIG=${1:?storage config}; DATASET=${2:?chr20 or wgs30x}; REP=${3:?replicate number}
+CONFIG=${1:?storage config}; DATASET=${2:?wgs3x or wgs30x}; REP=${3:?replicate number}
 SAREK_VERSION=${SAREK_VERSION:-3.5.1}   # pin to the release you validate; record it in results
 RUN_ID="${CONFIG}_${DATASET}_r${REP}"
 OUT="results/${RUN_ID}"
