@@ -3,6 +3,8 @@
 set -euo pipefail
 CONFIG=${1:?storage config}; DATASET=${2:?wgs3x or wgs30x}; REP=${3:?replicate number}
 SAREK_VERSION=${SAREK_VERSION:-3.5.1}   # pin to the release you validate; record it in results
+# sarek 3.5.x configs use pre-strict syntax; Nextflow 26.x parses strictly by default.
+export NXF_SYNTAX_PARSER=${NXF_SYNTAX_PARSER:-v1}
 RUN_ID="${CONFIG}_${DATASET}_r${REP}"
 OUT="results/${RUN_ID}"
 mkdir -p "$OUT"
