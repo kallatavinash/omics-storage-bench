@@ -1,0 +1,24 @@
+# AWS setup (v1, CPU only)
+
+Budget: $500 for v1. Region: us-east-1 (cheapest spot pool for the instance types below).
+
+## Day 1 checklist
+
+1. **Budget alerts first.** `infra/budget.sh <your-email>` creates an AWS Budget with alerts at $250 and $450.
+2. **Cost allocation tags.** Activate `project` and `config` as cost allocation tags in the Billing console, so Cost Explorer can split cost per storage config.
+3. **S3 bucket** for inputs, work dirs and outputs, tagged `project=omics-storage-bench`. Add a lifecycle rule that expires `work/` after 14 days.
+4. **Input data.** Copy the GIAB HG002 FASTQs into `s3://<bucket>/inputs/` and build the chr20 slice.
+5. **Batch compute environments**, one per storage config, all spot, all tagged `project=omics-storage-bench` and `config=<name>`:
+   - `osb-s3`: AMI with the AWS CLI at `/home/ec2-user/miniconda/bin/aws`
+   - `osb-efs`: launch template mounts EFS at `/mnt/efs`
+   - `osb-fsx`: launch template mounts FSx for Lustre at `/fsx`
+   - `osb-fusion`: NVMe instance families (c6id, m6id, r6id); launch template formats and mounts the local NVMe
+   Use the same instance families everywhere except Fusion's NVMe requirement, and record the exact types in results.
+6. **Job queues** named like the compute environments.
+7. Smoke test: `scripts/run.sh s3 chr20 0` with `-profile test` first, then the real chr20 slice.
+
+## Cost guards
+
+- Create EFS and FSx only for their test window, then delete them.
+- Set Batch compute environment max vCPUs to 256 so one runaway run can't spend the budget.
+- Check Cost Explorer after each full-genome run.

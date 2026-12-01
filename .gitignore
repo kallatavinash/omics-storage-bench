@@ -1,0 +1,10 @@
+.nextflow*
+work/
+conf/site.config
+results/**/work/
+results/**/*.html
+*.bam
+*.cram
+*.fastq.gz
+*.vcf.gz
+.DS_Store
