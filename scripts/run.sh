@@ -11,9 +11,9 @@ mkdir -p "$OUT"
 
 nextflow run nf-core/sarek -r "$SAREK_VERSION" \
   -c conf/base.config -c conf/site.config -c "conf/storage/${CONFIG}.config" \
-  --input "samplesheets/hg002_${DATASET}.csv" \
-  --genome GATK.GRCh38 \
-  --tools haplotypecaller,deepvariant \
+  --input "samplesheets/hg002_${DATASET}.csv" -profile docker \
+  --genome GATK.GRCh38 --igenomes_base "$(grep -o "s3://[^']*" conf/site.config | head -1)/igenomes/" \
+  --tools haplotypecaller \
   --outdir "$(grep -o "s3://[^']*" conf/site.config | head -1)/outputs/${RUN_ID}" \
   -with-trace "$OUT/trace.txt" -with-report "$OUT/report.html" -with-timeline "$OUT/timeline.html" \
   -name "osb-${RUN_ID}-$(date +%s)" \
