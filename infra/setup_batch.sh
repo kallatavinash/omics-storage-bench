@@ -45,6 +45,13 @@ Content-Type: multipart/mixed; boundary="==BOUNDARY=="
 Content-Type: text/x-shellscript; charset="us-ascii"
 
 #!/bin/bash
+# Give the ECS agent more time to create/start containers. Many short tasks landing on one
+# large instance at once can exceed the 4m default (DockerTimeoutError: Could not transition to created).
+cat >> /etc/ecs/ecs.config <<'ECS'
+ECS_CONTAINER_CREATE_TIMEOUT=10m
+ECS_CONTAINER_START_TIMEOUT=10m
+ECS_IMAGE_PULL_BEHAVIOR=prefer-cached
+ECS
 cd /home/ec2-user
 curl -sSLo mf.sh https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
 bash mf.sh -b -f -p /home/ec2-user/miniconda
@@ -56,7 +63,7 @@ chown -R ec2-user:ec2-user /home/ec2-user/miniconda
 UD
 UD64=$(base64 -w0 /tmp/osb-userdata.txt)
 LT_DATA=$(cat <<JSON
-{"BlockDeviceMappings":[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":500,"VolumeType":"gp3","DeleteOnTermination":true}}],
+{"BlockDeviceMappings":[{"DeviceName":"/dev/xvda","Ebs":{"VolumeSize":500,"VolumeType":"gp3","Iops":6000,"Throughput":500,"DeleteOnTermination":true}}],
  "UserData":"$UD64",
  "TagSpecifications":[{"ResourceType":"instance","Tags":[{"Key":"project","Value":"omics-storage-bench"},{"Key":"config","Value":"s3"}]},
                       {"ResourceType":"volume","Tags":[{"Key":"project","Value":"omics-storage-bench"},{"Key":"config","Value":"s3"}]}]}
