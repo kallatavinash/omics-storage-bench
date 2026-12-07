@@ -37,6 +37,8 @@ def summarize(trace_path):
         # Split of the overhead: waiting for a worker vs. copying data in and out around the tool.
         "queue_hours": round(queue / 3.6e6, 3),
         "staging_hours": round((running - realtime) / 3.6e6, 3),
+        "queue_share": round(queue / duration, 3) if duration else "",
+        "staging_share": round(((running - realtime) / duration), 3) if duration else "",
         "cpu_hours_allocated": round(cpu_hours, 2),
         "read_gb": round(sum(num(r["rchar"]) for r in done) / 1e9, 1),
         "write_gb": round(sum(num(r["wchar"]) for r in done) / 1e9, 1),
