@@ -17,11 +17,38 @@ Data: GIAB HG002 (NA24385). Most runs use a ~3x whole-genome subset (first ~31M 
 
 ## Results
 
-_To be filled in from `results/summary.csv`._
+> v1 status (Dec 7): S3 baseline on the 3x subset is done (1 clean run of 3 planned). EFS, FSx for Lustre and Fusion runs are next, followed by a concurrency-scaling study (N pipelines in flight).
+
+### S3 baseline, 3x subset (run `s3_wgs3x_r2`, sarek 3.5.1, Spot workers)
+
+| Metric | Value |
+|---|---|
+| Wall time | 1 h 44 m |
+| Task CPU time | 39.2 CPU-hours |
+| Tasks | 116 completed; 3 Spot reclaims, retried successfully |
+| Bytes requested by tools (`rchar` / `wchar`) | 269.5 GiB read / 61.1 GiB written |
+| Bytes that reached the disk (`read_bytes` / `write_bytes`) | 67.0 GiB read / 33.6 GiB written |
+| Reads served from page cache | ~75% |
+| Largest step | HaplotypeCaller: 205 of 364 task-minutes (56%) |
+
+**What this shows.** A single pipeline is CPU-bound: HaplotypeCaller dominates, and most reads hit the page cache, so the storage layer is far from its limits. The interesting question is how many pipelines must run in parallel before the bottleneck moves to the EBS baseline, instance network or S3 request rate, and how a parallel file system changes that. That is the next experiment.
+
+### Accuracy check
+
+Calls from `s3_wgs3x_r2` were compared with the GIAB HG002 truth set, inside its high-confidence regions, using hap.py.
+
+| Type | Recall | Precision | F1 |
+|---|---|---|---|
+| SNP (PASS) | 0.450 | 0.877 | 0.595 |
+| INDEL (PASS) | 0.364 | 0.828 | 0.506 |
+
+Low recall is expected at about 3x mean coverage, where many true variants have too few reads to call. Precision near 88% confirms the pipeline (alignment, BQSR, HaplotypeCaller) produces valid calls. This subset is sized for storage benchmarking, not clinical accuracy.
+
+### Comparison across storage designs (to be filled)
 
 | Config | Wall time | CPU-hours | Task I/O wait share | Storage $ | Compute $ | Total $ |
 |---|---|---|---|---|---|---|
-| s3 | | | | | | |
+| s3 | 1 h 44 m | 39.2 | | | | |
 | efs | | | | | | |
 | fsx | | | | | | |
 | fusion | | | | | | |
