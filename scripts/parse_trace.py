@@ -23,6 +23,8 @@ def summarize(trace_path):
     complete = max(num(r["complete"]) for r in done)
     duration = sum(num(r["duration"]) for r in done)
     realtime = sum(num(r["realtime"]) for r in done)
+    queue = sum(num(r["start"]) - num(r["submit"]) for r in done)
+    running = sum(num(r["complete"]) - num(r["start"]) for r in done)
     cpu_hours = sum(num(r["realtime"]) * num(r["cpus"]) for r in done) / 3.6e6
     return {
         "tasks": len(done),
@@ -32,6 +34,9 @@ def summarize(trace_path):
         "task_realtime_hours": round(realtime / 3.6e6, 3),
         # Share of task time spent outside the process itself (scheduling + staging).
         "overhead_share": round(1 - realtime / duration, 3) if duration else "",
+        # Split of the overhead: waiting for a worker vs. copying data in and out around the tool.
+        "queue_hours": round(queue / 3.6e6, 3),
+        "staging_hours": round((running - realtime) / 3.6e6, 3),
         "cpu_hours_allocated": round(cpu_hours, 2),
         "read_gb": round(sum(num(r["rchar"]) for r in done) / 1e9, 1),
         "write_gb": round(sum(num(r["wchar"]) for r in done) / 1e9, 1),
