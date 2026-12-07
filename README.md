@@ -24,14 +24,16 @@ Data: GIAB HG002 (NA24385). Most runs use a ~3x whole-genome subset (first ~31M 
 | Metric | Value |
 |---|---|
 | Wall time | 1 h 44 m |
-| Task CPU time | 39.2 CPU-hours |
+| CPU reserved | 37.8 CPU-hours allocated (39.2 including retried attempts) |
+| Task time, submit to finish vs. tool running | 14.2 h vs. 6.1 h |
+| Overhead share (queue wait, container start, S3 staging) | **57%** |
 | Tasks | 116 completed; 3 Spot reclaims, retried successfully |
 | Bytes requested by tools (`rchar` / `wchar`) | 269.5 GiB read / 61.1 GiB written |
 | Bytes that reached the disk (`read_bytes` / `write_bytes`) | 67.0 GiB read / 33.6 GiB written |
 | Reads served from page cache | ~75% |
 | Largest step | HaplotypeCaller: 205 of 364 task-minutes (56%) |
 
-**What this shows.** A single pipeline is CPU-bound: HaplotypeCaller dominates, and most reads hit the page cache, so the storage layer is far from its limits. The interesting question is how many pipelines must run in parallel before the bottleneck moves to the EBS baseline, instance network or S3 request rate, and how a parallel file system changes that. That is the next experiment.
+**What this shows.** Two things. First, the tools themselves are CPU-bound: HaplotypeCaller dominates run time and about 75% of reads hit the page cache. Second, 57% of each task's time was spent outside the tool: waiting for a Batch worker, starting the container, and copying inputs from S3 and outputs back. That overhead, not raw storage bandwidth, is the biggest cost in the S3 baseline. The next step splits it into queue wait vs. staging, then measures how EFS, FSx for Lustre and Fusion (which avoid whole-file copies) change it, and how it grows as more pipelines run in parallel.
 
 ### Accuracy check
 
@@ -48,7 +50,7 @@ Low recall is expected at about 3x mean coverage, where many true variants have 
 
 | Config | Wall time | CPU-hours | Task I/O wait share | Storage $ | Compute $ | Total $ |
 |---|---|---|---|---|---|---|
-| s3 | 1 h 44 m | 39.2 | | | | |
+| s3 | 1 h 44 m | 37.8 | | | | |
 | efs | | | | | | |
 | fsx | | | | | | |
 | fusion | | | | | | |
