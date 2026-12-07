@@ -1,0 +1,2 @@
+config,dataset,replicate,tasks,failed,wall_hours,task_duration_hours,task_realtime_hours,overhead_share,queue_hours,staging_hours,queue_share,staging_share,cpu_hours_allocated,read_gb,write_gb
+s3,wgs3x,2,116,3,1.709,14.173,6.069,0.572,3.804,4.3,0.268,0.303,37.77,289.4,65.6
