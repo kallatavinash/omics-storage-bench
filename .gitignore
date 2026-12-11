@@ -8,3 +8,11 @@ results/**/*.html
 *.fastq.gz
 *.vcf.gz
 .DS_Store
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.plan
+*.tfvars
+backend.hcl
