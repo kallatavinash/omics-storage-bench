@@ -7,6 +7,7 @@ Expects results/<config>_<dataset>_r<rep>/trace.txt written with trace.raw = tru
 import csv
 import sys
 from pathlib import Path
+from collections import defaultdict
 
 
 def num(v):
@@ -14,6 +15,32 @@ def num(v):
         return float(v)
     except (TypeError, ValueError):
         return 0.0
+
+def get_task_name(name):
+    tmp_name=name.split()[0]
+    return tmp_name.split(":")[-1]
+
+def parse_process_stat(trace_path):
+    rows = list(csv.DictReader(open(trace_path), delimiter="\t"))
+    process_stat = defaultdict(lambda: {"count": 0, "cpus": float("inf"), "realtime": 0.0, r"%cpu": 0.0, "alloc_ms": 0.0, "used_ms": 0.0})
+    for r in rows:
+        task_name = get_task_name(r["name"])
+        if r["status"] not in ("COMPLETED", "CACHED"):
+            continue
+        process_stat[task_name]["count"] += 1
+        process_stat[task_name]["cpus"] = min(process_stat[task_name]["cpus"], num(r["cpus"]))
+        process_stat[task_name]["realtime"] += num(r["realtime"])
+        process_stat[task_name]["%cpu"] = max(process_stat[task_name]["%cpu"], num(r["%cpu"]))
+        process_stat[task_name]["alloc_ms"] += (num(r["cpus"]) * num(r["realtime"]))
+        process_stat[task_name]["used_ms"] += (num(r["%cpu"])/100.0 * num(r["realtime"]))
+
+    for task_name, stats in process_stat.items():
+        stats["cpu_h_alloc"] = stats["alloc_ms"] / 3.6e6
+        stats["cpu_h_used"] = stats["used_ms"] / 3.6e6
+        stats["avg_cores"]  = stats["used_ms"] / stats["realtime"] if stats["realtime"] else 0
+        stats["efficiency"] = stats["used_ms"] / stats["alloc_ms"] if stats["alloc_ms"] else 0  
+    ordered_stats = dict(sorted(process_stat.items(), key=lambda kv: kv[1]["cpu_h_alloc"], reverse=True))
+    return ordered_stats
 
 
 def summarize(trace_path):
@@ -48,6 +75,7 @@ def summarize(trace_path):
 def main(root):
     traces = sorted(Path(root).glob("*/trace.txt"))
     w = None
+    FIELDS = ["process", "tasks", "cpus_req", "cpu_h_alloc", "cpu_h_used", "avg_cores", "efficiency"]
     for t in traces:
         config, dataset, rep = t.parent.name.rsplit("_", 2)
         row = {"config": config, "dataset": dataset, "replicate": rep.lstrip("r"), **summarize(t)}
@@ -55,7 +83,20 @@ def main(root):
             w = csv.DictWriter(sys.stdout, fieldnames=list(row))
             w.writeheader()
         w.writerow(row)
-
+        out = t.parent / "by_process.csv"
+        with open(out, "w", newline="") as f:
+            pw = csv.DictWriter(f, fieldnames=FIELDS, lineterminator="\n")
+            pw.writeheader()
+            for name, s in parse_process_stat(t).items():
+                pw.writerow({
+                    "process": name,
+                    "tasks": s["count"],
+                    "cpus_req": int(s["cpus"]),
+                    "cpu_h_alloc": round(s["cpu_h_alloc"], 2),
+                    "cpu_h_used": round(s["cpu_h_used"], 2),
+                    "avg_cores": round(s["avg_cores"], 2),
+                    "efficiency": round(s["efficiency"], 2),
+                })
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "results")
