@@ -38,5 +38,6 @@ nextflow run nf-core/sarek -r 3.5.1 -profile $PROFILE -qs 500 \
   --outdir "$ROOT/outputs/$RUN_ID" \
   -with-trace "$OUT/trace.txt" -with-report "$OUT/report.html" -with-timeline "$OUT/timeline.html" \
   "$@" 2>&1 | tee "$OUT/nextflow.log" || RC=$?
+echo "$RUN_ID finished, exit code $RC" | tee -a "$OUT/nextflow.log"
 aws s3 cp --only-show-errors --recursive "$OUT" "$BUCKET_URL/results/$RUN_ID"   # the cluster's disk goes away
-echo "$RUN_ID finished, exit code $RC"; exit $RC
+exit $RC
