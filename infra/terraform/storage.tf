@@ -29,4 +29,17 @@ resource "aws_s3_bucket_lifecycle_configuration" "bench" {
       days_after_initiation = 1
     }
   }
+
+  rule {
+    id     = "expire-work"
+    status = "Enabled"
+
+    filter {
+      prefix = "work/"
+    }
+
+    expiration {
+      days = 3
+    }
+  }
 }
