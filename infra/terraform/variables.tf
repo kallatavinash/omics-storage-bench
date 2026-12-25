@@ -9,3 +9,8 @@ variable "name" {
   type        = string
   default     = "osb-tf"
 }
+
+variable "bench_bucket" {
+  description = "Existing benchmark bucket. Set in terraform.tfvars, which is not committed."
+  type        = string
+}
